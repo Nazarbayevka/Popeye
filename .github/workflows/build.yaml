@@ -1,0 +1,22 @@
+name: Build Popeye images
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [poll, worker, result]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --tag "popeye-${{ matrix.service }}:ci" "./${{ matrix.service }}"
