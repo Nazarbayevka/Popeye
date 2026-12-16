@@ -21,7 +21,7 @@ jobs:
       - name: Build image
         run: docker build --tag "popeye-${{ matrix.service }}:ci" "./${{ matrix.service }}"
 
-    integration:
+  integration:
     runs-on: ubuntu-latest
     needs: build
     timeout-minutes: 10
