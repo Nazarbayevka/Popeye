@@ -9,5 +9,7 @@ COPY app.py wsgi.py ./
 COPY static/ ./static/
 COPY templates/ ./templates/
 
+RUN groupadd --system app && useradd --system --gid app app
+USER app
 EXPOSE 80
 CMD ["gunicorn", "--bind", "0.0.0.0:80", "wsgi:app"]

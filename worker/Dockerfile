@@ -10,5 +10,7 @@ FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=build /app/target/worker-jar-with-dependencies.jar ./worker.jar
 
+RUN groupadd --system app && useradd --system --gid app app
+USER app
 EXPOSE 80
 CMD ["java", "-jar", "worker.jar"]
