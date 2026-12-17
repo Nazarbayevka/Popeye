@@ -1,0 +1,32 @@
+name: Prepare Popeye demo images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and pack five images
+        run: |
+          for service in poll worker result; do
+            docker build --no-cache -t "popeye-${service}:demo" "./${service}"
+          done
+          docker pull redis:8
+          docker pull postgres:18
+          docker save popeye-poll:demo popeye-worker:demo popeye-result:demo \
+            redis:8 postgres:18 | gzip > popeye-demo-images.tar.gz
+
+      - name: Save archive for download
+        uses: actions/upload-artifact@v7
+        with:
+          name: popeye-demo-images
+          path: popeye-demo-images.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
